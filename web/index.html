@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>ESP8266 + Mega Control</title>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+  <style>
+    body { font-family: Arial; padding: 20px; background: #f2f2f2; }
+    .control { margin-bottom: 20px; }
+    label { display: block; margin: 10px 0 5px; }
+    input[type="range"] { width: 100%; }
+  </style>
+</head>
+<body>
+  <h2>ESP8266 + Arduino Mega Controller</h2>
+
+  <div class="control">
+    <label><input type="checkbox" id="led1"> LED 1</label>
+    <label><input type="checkbox" id="led2"> LED 2</label>
+    <label><input type="checkbox" id="led3"> LED 3</label>
+    <label><input type="checkbox" id="led4"> LED 4</label>
+  </div>
+
+  <div class="control">
+    <label for="slider">ESC Speed: <span id="sliderVal">1500</span></label>
+    <input type="range" id="slider" min="1000" max="2000" value="1500">
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAOzao-DNV82JcF0aFHed17VBYhwqsAbZ8",
+      authDomain: "marvin-41a93.firebaseapp.com",
+      databaseURL: "https://marvin-41a93-default-rtdb.firebaseio.com",
+      projectId: "marvin-41a93",
+      storageBucket: "marvin-41a93.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    ["led1", "led2", "led3", "led4"].forEach(id => {
+      document.getElementById(id).addEventListener("change", function () {
+        db.ref("command/" + id).set(this.checked);
+      });
+    });
+
+    const slider = document.getElementById("slider");
+    const valDisplay = document.getElementById("sliderVal");
+
+    slider.addEventListener("input", function () {
+      valDisplay.textContent = this.value;
+      db.ref("command/slider").set(this.value);
+    });
+  </script>
+</body>
+</html>
